@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NITK - Event Management System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body {
+      margin: 0;
+      background: #f7f3e9;
+      color: #1a1a2e;
+      font-family: "Segoe UI", Arial, sans-serif;
+    }
+
+    .navbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding: 16px 24px;
+      background: #0a1628;
+      color: #ffffff;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn,
+    .btn-form,
+    .btn-register,
+    .btn-tbl {
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      cursor: pointer;
+      font: inherit;
+    }
+
+    .page { display: none; }
+    .page.active { display: block; }
+
+    .page-content {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 32px 20px;
+    }
+
+    .form-wrapper {
+      min-height: calc(100vh - 80px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 20px;
+    }
+
+    .form-card,
+    .event-card,
+    .admin-form-card,
+    .stat-tile,
+    .modal {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      box-shadow: 0 4px 24px rgba(10, 22, 40, 0.12);
+    }
+
+    .form-card,
+    .admin-form-card,
+    .modal {
+      padding: 24px;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font: inherit;
+      box-sizing: border-box;
+    }
+
+    .events-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 24px;
+    }
+
+    .event-card {
+      padding: 24px;
+    }
+
+    .event-card-header,
+    .event-meta,
+    .event-card-actions {
+      display: grid;
+      gap: 10px;
+    }
+
+    .event-card-title,
+    .page-header h2,
+    .tab-title {
+      font-weight: 700;
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #ffffff;
+    }
+
+    th,
+    td {
+      padding: 12px;
+      border-bottom: 1px solid #e5e7eb;
+      text-align: left;
+    }
+
+    .admin-layout {
+      display: flex;
+      min-height: calc(100vh - 80px);
+    }
+
+    .admin-sidebar {
+      width: 260px;
+      background: #0a1628;
+      color: #ffffff;
+      padding: 24px 20px;
+      box-sizing: border-box;
+    }
+
+    .admin-main {
+      flex: 1;
+      padding: 32px 20px;
+      box-sizing: border-box;
+    }
+
+    .admin-tab { display: none; }
+    .admin-tab.active { display: block; }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(10, 22, 40, 0.65);
+      box-sizing: border-box;
+    }
+
+    .modal-overlay.open { display: flex; }
+
+    .modal {
+      width: min(900px, 100%);
+      max-height: 85vh;
+      overflow: auto;
+    }
+
+    @media (max-width: 900px) {
+      .admin-layout {
+        flex-direction: column;
+      }
+
+      .admin-sidebar {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+<nav class="navbar">
+  <div class="navbar-brand">
+    <div class="brand-logo">N</div>
+    <div class="brand-text">
+      <span class="brand-name">NITK Surathkal</span>
+      <span class="brand-sub">Event Management System</span>
+    </div>
+  </div>
+
+  <div id="guestButtons" class="nav-links">
+    <button class="nav-btn ghost" onclick="showPage('home')">Home</button>
+    <button class="nav-btn ghost" onclick="showPage('login')">Login</button>
+    <button class="nav-btn primary" onclick="showPage('signup')">Sign Up</button>
+  </div>
+
+  <div id="userButtons" class="nav-links" style="display:none">
+    <span class="nav-greeting">Hello, <strong id="loggedInName"></strong></span>
+    <button class="nav-btn ghost" onclick="showPage('events')">Events</button>
+    <button class="nav-btn ghost" onclick="showPage('myregistrations')">My Registrations</button>
+    <button class="nav-btn danger" onclick="logout()">Logout</button>
+  </div>
+
+  <div id="adminButtons" class="nav-links" style="display:none">
+    <span class="nav-greeting admin-badge">Admin: <strong id="loggedInAdmin"></strong></span>
+    <button class="nav-btn ghost" onclick="showAdminSection('dashboard')">Dashboard</button>
+    <button class="nav-btn ghost" onclick="showAdminSection('events')">Events</button>
+    <button class="nav-btn ghost" onclick="showAdminSection('users')">Users</button>
+    <button class="nav-btn ghost" onclick="showAdminSection('add')">+ Add Event</button>
+    <button class="nav-btn danger" onclick="logout()">Logout</button>
+  </div>
+</nav>
+<div class="page active" id="page-home">
+  <div class="hero">
+    <div class="hero-bg">
+      <div class="hero-circle c1"></div>
+      <div class="hero-circle c2"></div>
+      <div class="hero-circle c3"></div>
+    </div>
+    <div class="hero-content">
+      <div class="hero-badge">NITK Surathkal</div>
+      <h1 class="hero-title">Event<br><em>Management</em><br>System</h1>
+      <p class="hero-subtitle">Discover, register, and manage campus events - all in one place.</p>
+      <div class="hero-actions">
+        <button class="btn-hero-primary" onclick="showPage('signup')">Get Started</button>
+        <button class="btn-hero-secondary" onclick="showPage('login')">Login</button>
+      </div>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-card">
+        <span class="stat-num">6+</span>
+        <span class="stat-label">Events</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-num">500+</span>
+        <span class="stat-label">Seats</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-num">24/7</span>
+        <span class="stat-label">Memories</span>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="page" id="page-signup">
+  <div class="form-wrapper">
+    <div class="form-card">
+      <div class="form-header">
+        <h2>Create Account</h2>
+        <p>Join NITK's event community</p>
+      </div>
+      <div id="signupError" class="alert alert-error" style="display:none"></div>
+      <div id="signupSuccess" class="alert alert-success" style="display:none"></div>
+
+      <div class="form-group">
+        <label>Full Name <span class="required">*</span></label>
+        <input type="text" id="signupName" placeholder="Enter your full name">
+      </div>
+      <div class="form-group">
+        <label>Email Address <span class="required">*</span></label>
+        <input type="email" id="signupEmail" placeholder="your@email.com">
+      </div>
+      <div class="form-group">
+        <label>Password <span class="required">*</span></label>
+        <input type="password" id="signupPassword" placeholder="Min. 6 characters">
+      </div>
+      <div class="form-group">
+        <label>Phone Number</label>
+        <input type="text" id="signupPhone" placeholder="+91 XXXXX XXXXX">
+      </div>
+      <button class="btn-form" onclick="doSignup()">Create Account</button>
+      <p class="form-link">Already have an account? <a onclick="showPage('login')">Login</a></p>
+    </div>
+  </div>
+</div>
+<div class="page" id="page-login">
+  <div class="form-wrapper">
+    <div class="form-card">
+      <div class="form-header">
+        <h2>Welcome Back</h2>
+        <p>Sign in to your account</p>
+      </div>
+      <div id="loginError" class="alert alert-error" style="display:none"></div>
+
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" id="loginEmail" placeholder="your@email.com">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="loginPassword" placeholder="Your password">
+      </div>
+      <button class="btn-form" onclick="doLogin()">Login</button>
+      <p class="form-link">New here? <a onclick="showPage('signup')">Create an account</a></p>
+
+      <div class="demo-creds">
+        <p>Demo admin: <code>admin@nitk.edu.in</code> / <code>admin123</code></p>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="page" id="page-events">
+  <div class="page-content">
+    <div class="page-header">
+      <h2>All Events</h2>
+      <p>Browse and register for upcoming NITK events</p>
+    </div>
+    <div id="allEvents" class="events-grid"></div>
+  </div>
+</div>
+<div class="page" id="page-myregistrations">
+  <div class="page-content">
+    <div class="page-header">
+      <h2>My Registrations</h2>
+      <p>Events you're signed up for</p>
+    </div>
+    <div id="myRegsList"></div>
+  </div>
+</div>
+<div class="page" id="page-admin">
+  <div class="page-content admin-layout">
+    <div class="admin-sidebar">
+      <div class="admin-profile">
+        <div class="admin-avatar">A</div>
+        <div>
+          <div class="admin-name" id="sidebarAdminName"></div>
+          <div class="admin-role-badge">Administrator</div>
+        </div>
+      </div>
+      <nav class="admin-nav">
+        <button class="admin-nav-btn active" id="tab-btn-dashboard" onclick="showAdminTab('dashboard')">
+          <span class="tab-icon">D</span> Dashboard
+        </button>
+        <button class="admin-nav-btn" id="tab-btn-events" onclick="showAdminTab('events')">
+          <span class="tab-icon">E</span> Manage Events
+        </button>
+        <button class="admin-nav-btn" id="tab-btn-users" onclick="showAdminTab('users')">
+          <span class="tab-icon">U</span> Manage Users
+        </button>
+        <button class="admin-nav-btn" id="tab-btn-add" onclick="showAdminTab('add')">
+          <span class="tab-icon">+</span> Add New Event
+        </button>
+      </nav>
+    </div>
+    <div class="admin-main">
+      <div class="admin-tab active" id="admin-tab-dashboard">
+        <h3 class="tab-title">Dashboard Overview</h3>
+        <div class="stats-grid" id="dashboardStats">
+          <div class="stat-tile loading">Loading...</div>
+        </div>
+        <div class="recent-section">
+          <h4>Recent Events</h4>
+          <div id="dashboardRecentEvents"></div>
+        </div>
+      </div>
+      <div class="admin-tab" id="admin-tab-events">
+        <h3 class="tab-title">Manage Events</h3>
+        <div class="table-wrapper">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Event Name</th>
+                <th>Date</th>
+                <th>Location</th>
+                <th>Seats</th>
+                <th>Registered</th>
+                <th>Fill %</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="adminEventsList">
+              <tr><td colspan="8" class="loading-cell">Loading events...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="admin-tab" id="admin-tab-users">
+        <h3 class="tab-title">Registered Users</h3>
+        <div class="table-wrapper">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Joined</th>
+                <th>Registrations</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="adminUsersList">
+              <tr><td colspan="7" class="loading-cell">Loading users...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="admin-tab" id="admin-tab-add">
+        <h3 class="tab-title">Add New Event</h3>
+        <div class="admin-form-card">
+          <div id="addEventAlert" class="alert" style="display:none"></div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Event Name <span class="required">*</span></label>
+              <input type="text" id="newEventName" placeholder="e.g. Annual Tech Fest">
+            </div>
+            <div class="form-group">
+              <label>Event Date <span class="required">*</span></label>
+              <input type="date" id="newEventDate">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Location <span class="required">*</span></label>
+              <input type="text" id="newEventLocation" placeholder="e.g. Main Auditorium">
+            </div>
+            <div class="form-group">
+              <label>Maximum Seats <span class="required">*</span></label>
+              <input type="number" id="newEventSeats" placeholder="e.g. 100" min="1">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Description</label>
+            <textarea id="newEventDescription" rows="3" placeholder="Brief description of the event..."></textarea>
+          </div>
+          <button class="btn-form" onclick="addEvent()">Add Event</button>
+        </div>
+      </div>
+
+    </div><!-- /admin-main -->
+  </div><!-- /admin-layout -->
+</div>
+<div id="modal-overlay" class="modal-overlay" onclick="closeModal()">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h3 id="modal-title">Event Registrations</h3>
+      <button class="modal-close" onclick="closeModal()">X</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+<div id="edit-modal-overlay" class="modal-overlay" onclick="closeEditModal()">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h3>Edit Event</h3>
+      <button class="modal-close" onclick="closeEditModal()">X</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="editEventId">
+      <div id="editEventAlert" class="alert" style="display:none"></div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Event Name</label>
+          <input type="text" id="editEventName">
+        </div>
+        <div class="form-group">
+          <label>Date</label>
+          <input type="date" id="editEventDate">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Location</label>
+          <input type="text" id="editEventLocation">
+        </div>
+        <div class="form-group">
+          <label>Max Seats</label>
+          <input type="number" id="editEventSeats" min="1">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Description</label>
+        <textarea id="editEventDescription" rows="3"></textarea>
+      </div>
+      <button class="btn-form" onclick="saveEditEvent()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

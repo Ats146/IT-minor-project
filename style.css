@@ -1,0 +1,116 @@
+body{
+  font-family: Arial, sans-serif;
+  margin:0;
+  background:#f0f0f0;
+}
+
+/* NAVBAR */
+
+.navbar{
+  background:#003366;
+  padding:15px 30px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.navbar h1{
+  color:white;
+  margin:0;
+  font-size:22px;
+}
+
+.navbar button{
+  background:#0099cc;
+  color:white;
+  border:none;
+  padding:8px 16px;
+  margin-left:10px;
+  cursor:pointer;
+}
+
+.navbar button:hover{
+  background:#007aaa;
+}
+
+
+/* PAGES */
+
+.page{
+  display:none;
+  padding:40px;
+}
+
+.page.active{
+  display:block;
+}
+
+
+/* HOME PAGE */
+
+.home-page{
+  text-align:center;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:80vh;
+}
+
+.nitk-title{
+  font-size:80px;
+  color:#003366;
+  margin-bottom:20px;
+}
+
+.welcome-text{
+  font-size:36px;
+  border:none;
+  color:#444;
+  margin-bottom:40px;
+}
+
+.home-buttons button{
+  margin:15px;
+  padding:14px 35px;
+  font-size:20px;
+}
+
+
+/* FORMS */
+
+input{
+  display:block;
+  padding:10px;
+  margin:8px 0 16px 0;
+  width:300px;
+}
+
+
+/* TABLE */
+
+table{
+  border-collapse:collapse;
+  width:100%;
+  background:white;
+}
+
+th,td{
+  border:1px solid #ccc;
+  padding:10px;
+}
+
+th{
+  background:#003366;
+  color:white;
+}
+
+
+/* MESSAGES */
+
+.error{
+  color:red;
+}
+
+.success{
+  color:green;
+}
